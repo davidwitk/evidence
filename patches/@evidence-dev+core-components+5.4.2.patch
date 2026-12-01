@@ -1,0 +1,28 @@
+diff --git a/node_modules/@evidence-dev/core-components/dist/atoms/inputs/date-input/DateInput.svelte b/node_modules/@evidence-dev/core-components/dist/atoms/inputs/date-input/DateInput.svelte
+index a56a678..c3e119b 100644
+--- a/node_modules/@evidence-dev/core-components/dist/atoms/inputs/date-input/DateInput.svelte
++++ b/node_modules/@evidence-dev/core-components/dist/atoms/inputs/date-input/DateInput.svelte
+@@ -5,7 +5,6 @@
+ <script>
+ 	import DateInput from './_DateInput.svelte';
+ 	// import { Query } from '@evidence-dev/sdk/usql';
+-	import { getLocalTimeZone } from '@internationalized/date';
+ 	import HiddenInPrint from '../shared/HiddenInPrint.svelte';
+ 	import { page } from '$app/stores';
+ 	import QueryLoad from '../../query-load/QueryLoad.svelte';
+@@ -91,12 +90,12 @@
+ 	function onSelectedDateInputChange(selectedDateInput) {
+ 		if (selectedDateInput && (selectedDateInput.start || selectedDateInput.end) && range) {
+ 			$inputs[name] = {
+-				start: dateToYYYYMMDD(selectedDateInput.start?.toDate(getLocalTimeZone()) ?? new Date(0)),
+-				end: dateToYYYYMMDD(selectedDateInput.end?.toDate(getLocalTimeZone()) ?? new Date())
++				start: selectedDateInput.start?.toString() ?? dateToYYYYMMDD(new Date(0)),
++				end: selectedDateInput.end?.toString() ?? dateToYYYYMMDD(new Date())
+ 			};
+ 		} else if (selectedDateInput && selectedDateInput && !range) {
+ 			$inputs[name] = {
+-				value: dateToYYYYMMDD(selectedDateInput.toDate(getLocalTimeZone()) ?? new Date(0))
++				value: selectedDateInput.toString()
+ 			};
+ 		}
+ 	}
