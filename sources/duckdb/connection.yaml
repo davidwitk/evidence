@@ -2,3 +2,5 @@
 name: duckdb
 type: motherduck
 options: {}
+buildOptions:
+  batchSize: 100000

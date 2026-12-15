@@ -1,0 +1,40 @@
+diff --git a/node_modules/@evidence-dev/duckdb/index.cjs b/node_modules/@evidence-dev/duckdb/index.cjs
+index cb4ffb1..f66369a 100644
+--- a/node_modules/@evidence-dev/duckdb/index.cjs
++++ b/node_modules/@evidence-dev/duckdb/index.cjs
+@@ -209,29 +209,22 @@ const runQuery = async (queryString, database, batchSize = 100000) => {
+ 		column_types = null;
+ 	}
+ 
+-	// Create an async generator that yields batches using the DuckDBResultReader
++	// Consume result chunks without retaining all previously read rows.
+ 	// Stream only the main statement (last statement). If there is no main
+ 	// statement, create an empty generator.
+-	let reader = null;
++	let result = null;
+ 	if (mainStatement) {
+-		reader = await conn.streamAndRead(mainStatement);
++		result = await conn.stream(mainStatement);
+ 	}
+ 
+ 	const rowsAsyncIterable = (async function* () {
+ 		try {
+-			let prev = 0;
+-			if (reader) {
+-				// keep reading until done
+-				while (!reader.done) {
+-					const target = prev + batchSize;
+-					await reader.readUntil(target);
+-					const allRows = reader.getRowObjectsJS();
+-					const newRows = allRows.slice(prev).map(standardizeRow);
++			if (result) {
++				for await (const newRows of result.yieldRowObjectJs()) {
+ 					// yield rows one-by-one (asyncIterableToBatchedAsyncGenerator expects single-row yields)
+ 					for (const r of newRows) {
+-						yield r;
++						yield standardizeRow(r);
+ 					}
+-					prev = reader.currentRowCount;
+ 				}
+ 			}
+ 		} finally {
